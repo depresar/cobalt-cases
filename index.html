@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cobalt кейсы</title>
+<meta name="claude:search" content="Демо-сайт открытия кейсов CS2 в сине-графитовом минималистичном стиле. Можно открывать кейсы с анимацией рулетки, делать апгрейд предмета с шансом на круговой шкале, продавать скины из инвентаря за игровую валюту. Похоже на кейс-сайты вроде Case-Battle, но без реальных денег.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+
+/* VOICE occasion, но сдержанно: игровой продукт в минимализме
+   IDEA приборная панель из графита и кобальта: стальные кейсы, синие индикаторы
+   PICTURE рулетка-лента и круговая шкала апгрейда, нарисованные крупно
+   COLOUR графит #0e1217, панели #161c25, кобальт #3d7bff, лёд #9cc0ff, цвета редкостей CS
+   TYPE Onest 800 + Onest
+   LAYOUT шапка с балансом, лента дропов, сетка кейсов; на телефоне всё в одну колонку */
+:root{color-scheme:dark;--bg:#0e1217;--s1:#151b23;--s2:#1b232e;--s3:#232d3a;--ln:#2a3544;--ink:#e9eef6;--mut:#8592a5;--blue:#3d7bff;--ice:#9cc0ff;--ok:#38d39f;--bad:#ff5d6c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Onest,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(14,18,23,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--ln)}
+.hd{display:flex;align-items:center;gap:20px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;font-size:19px;text-decoration:none;color:var(--ink)}
+.logo i{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,#6b9dff,#2456d6);box-shadow:inset 0 1px 0 rgba(255,255,255,.35);position:relative}
+.logo i::after{content:"";position:absolute;inset:8px;border-radius:2px;border:2px solid rgba(255,255,255,.9)}
+nav{display:flex;gap:4px}
+nav a{color:var(--mut);text-decoration:none;font-weight:600;padding:8px 14px;border-radius:10px;transition:.2s}
+nav a:hover{color:var(--ink);background:var(--s2)}
+nav a.on{color:var(--ink);background:var(--s2);box-shadow:inset 0 -2px 0 var(--blue)}
+.bal{margin-left:auto;display:flex;align-items:center;gap:8px}
+.coin{display:inline-block;width:.9em;height:.9em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#cfe0ff,#3d7bff 60%,#1f47a8);vertical-align:-.1em;margin-left:.25em}
+.chip{display:flex;align-items:center;gap:6px;background:var(--s2);border:1px solid var(--ln);border-radius:12px;padding:8px 14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;font-weight:700;background:var(--s3);transition:transform .15s,background .2s,box-shadow .2s;white-space:nowrap}
+.btn:hover{background:#2c3848}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:linear-gradient(180deg,#4f88ff,#2f66ea);box-shadow:0 6px 20px -8px rgba(61,123,255,.8),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn.pri:hover{background:linear-gradient(180deg,#6195ff,#3a70f0)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn:focus-visible,nav a:focus-visible,.case:focus-visible,.it:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+.add{width:44px;padding:0;font-size:20px}
+.feed{border-bottom:1px solid var(--ln);background:var(--s1)}
+.feedin{display:flex;gap:8px;padding-block:10px;overflow:hidden;mask-image:linear-gradient(90deg,#000 85%,transparent)}
+.fi{flex:0 0 112px;height:72px;border-radius:10px;background:linear-gradient(180deg,var(--s2),color-mix(in srgb,var(--rc) 16%,var(--s2)));position:relative;overflow:hidden;animation:drop .5s cubic-bezier(.2,.9,.3,1.2)}
+.fi::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--rc)}
+.fi .art{position:absolute;inset:6px 10px 18px}
+.fi small{position:absolute;left:8px;right:8px;bottom:5px;font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feedlbl{flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;padding-right:8px;font-weight:700;font-size:13px}
+.feedlbl span{display:flex;align-items:center;gap:6px;color:var(--ok)}
+.feedlbl span::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.3}}
+@keyframes drop{from{transform:translateX(-30px) scale(.9);opacity:0}}
+main{padding-block:28px 60px}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;font-weight:800}
+h2{font-size:22px;letter-spacing:-.01em;margin:36px 0 14px;font-weight:700;display:flex;align-items:baseline;gap:10px}
+h2 small{font-size:14px;color:var(--mut);font-weight:500}
+.lead{color:var(--mut);margin:0;max-width:60ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.case{background:linear-gradient(180deg,var(--s1),var(--s2));border:1px solid var(--ln);border-radius:18px;padding:14px 14px 16px;text-align:center;position:relative;overflow:hidden;transition:transform .25s,border-color .25s;text-decoration:none;color:var(--ink);display:block}
+.case::before{content:"";position:absolute;inset:auto 15% 40% 15%;height:60%;background:radial-gradient(closest-side,var(--cc),transparent);opacity:.18;transition:opacity .3s}
+.case:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--cc) 50%,var(--ln))}
+.case:hover::before{opacity:.38}
+.case svg{width:100%;height:auto;display:block;position:relative}
+.case .lid{transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.case:hover .lid{transform:translateY(-7px)}
+.case .glow{opacity:0;transition:opacity .3s}
+.case:hover .glow{opacity:1}
+.case b{display:block;font-size:17px;margin-top:4px}
+.case .pp{display:inline-flex;margin-top:10px;padding:6px 14px;border-radius:10px;background:var(--s3);font-weight:700;font-variant-numeric:tabular-nums}
+.tag{position:absolute;top:12px;left:12px;font-size:12px;font-weight:600;padding:3px 8px;border-radius:7px;background:color-mix(in srgb,var(--cc) 22%,transparent);color:color-mix(in srgb,var(--cc) 60%,white)}
+.it{--rc:#4b69ff;background:linear-gradient(180deg,var(--s2) 30%,color-mix(in srgb,var(--rc) 14%,var(--s2)));border:1px solid var(--ln);border-radius:14px;padding:10px 12px 12px;position:relative;overflow:hidden;text-align:left}
+.it::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:2px;border-radius:2px;background:var(--rc);box-shadow:0 0 12px var(--rc)}
+.art{position:relative;aspect-ratio:120/50}
+.art svg,.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.art img{opacity:0;transition:opacity .3s}
+.art img.ld{opacity:1}
+.art img.ld+svg,.art svg.hid{display:none}
+.art svg{filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+.nm{margin-top:6px;line-height:1.25}
+.nm span{display:block;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr{margin-top:6px;font-weight:700;font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+.ch{position:absolute;top:8px;right:10px;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+.igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.igrid .it{cursor:pointer;transition:transform .15s,border-color .15s}
+.igrid .it:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--rc) 55%,var(--ln))}
+.it.sel{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue) inset}
+.back{color:var(--mut);text-decoration:none;font-weight:600;display:inline-flex;gap:6px;margin-bottom:14px}
+.back:hover{color:var(--ink)}
+.chead{display:grid;grid-template-columns:120px 1fr;gap:20px;align-items:center;margin-bottom:22px}
+.chead svg{width:120px}
+.roul{position:relative;background:radial-gradient(120% 90% at 50% 0%,#18212d,var(--s1));border:1px solid var(--ln);border-radius:22px;padding:22px 0;overflow:hidden}
+.rows{display:flex;flex-direction:column;gap:10px}
+.row{overflow:hidden;position:relative;mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+.track{display:flex;gap:8px;will-change:transform}
+.track .it{flex:0 0 var(--tw);padding:8px 10px 10px}
+.roul .mark{position:absolute;top:10px;bottom:10px;left:50%;width:2px;margin-left:-1px;background:var(--ice);box-shadow:0 0 14px var(--blue),0 0 2px #fff;z-index:2;border-radius:2px}
+.roul .mark::before,.roul .mark::after{content:"";position:absolute;left:-7px;border:8px solid transparent}
+.roul .mark::before{top:-2px;border-top-color:var(--ice)}
+.roul .mark::after{bottom:-2px;border-bottom-color:var(--ice)}
+.track .it.win{animation:win 1.2s ease-out}
+@keyframes win{0%{box-shadow:0 0 0 0 var(--rc)}30%{box-shadow:0 0 34px 4px var(--rc);transform:scale(1.06)}100%{transform:scale(1)}}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}
+.seg{display:flex;background:var(--s1);border:1px solid var(--ln);border-radius:12px;padding:3px}
+.seg button{min-width:44px;height:38px;border-radius:9px;font-weight:700;color:var(--mut)}
+.seg button.on{background:var(--s3);color:var(--ink)}
+.tgl{display:flex;align-items:center;gap:8px;color:var(--mut);font-weight:600;cursor:pointer;user-select:none;min-height:44px}
+.tgl input{appearance:none;width:40px;height:24px;border-radius:12px;background:var(--s3);position:relative;cursor:pointer;transition:.2s;margin:0}
+.tgl input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--mut);transition:.2s}
+.tgl input:checked{background:var(--blue)}
+.tgl input:checked::after{left:19px;background:#fff}
+.res{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:18px 16px 4px}
+.res .it{width:170px;animation:pop .5s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+.resb{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:12px 16px 0}
+.upg{display:grid;grid-template-columns:1fr minmax(240px,320px) 1fr;gap:18px;align-items:stretch}
+.slot{background:var(--s1);border:1px solid var(--ln);border-radius:20px;padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:250px;position:relative}
+.slot .it{width:min(220px,100%)}
+.slot .ph{color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:10px}
+.slot .ph i{width:64px;height:64px;border:2px dashed var(--ln);border-radius:16px}
+.slot h4{margin:0 0 10px;font-size:13px;color:var(--mut);font-weight:600}
+.mini{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.mini .it{width:96px;padding:6px}
+.mini .nm,.mini .pr{display:none}
+.gauge{display:flex;flex-direction:column;align-items:center;gap:12px}
+.gauge svg{width:100%;max-width:280px;overflow:visible}
+.ndl{transform-origin:140px 140px;transform-box:view-box}
+.gtxt{font-weight:800;font-size:40px;fill:var(--ink);letter-spacing:-.02em}
+.gsub{font-size:13px;fill:var(--mut)}
+.pk{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.pane{background:var(--s1);border:1px solid var(--ln);border-radius:20px;padding:16px}
+.pane h3{margin:0 0 12px;font-size:16px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.pane .igrid{max-height:520px;overflow:auto;padding:2px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.srch{width:100%;height:44px;border-radius:12px;background:var(--s2);border:1px solid var(--ln);color:var(--ink);font:inherit;font-size:16px;padding:0 14px;margin-bottom:10px}
+.srch:focus{outline:2px solid var(--blue);border-color:transparent}
+.mults{display:flex;gap:6px;flex-wrap:wrap}
+.mults button{height:34px;padding:0 10px;border-radius:9px;background:var(--s3);font-weight:700;font-size:13px}
+.mults button:hover{background:var(--blue)}
+.empty{color:var(--mut);text-align:center;padding:40px 10px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;background:var(--s3);border:1px solid var(--ln);padding:12px 18px;border-radius:14px;font-weight:600;transition:.3s;z-index:40;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.ihead{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.sell{position:absolute;inset:auto 8px 10px 8px;opacity:0;transition:.2s}
+.inv .it:hover .sell,.inv .it:focus-within .sell{opacity:1}
+.sell .btn{width:100%;min-height:36px;font-size:13px;background:var(--blue)}
+footer{border-top:1px solid var(--ln);color:var(--mut);font-size:13px;padding-block:22px calc(22px + env(safe-area-inset-bottom,0px))}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer button{color:var(--ice);text-decoration:underline}
+@media(max-width:900px){.upg{grid-template-columns:1fr 1fr}.gauge{grid-column:1/-1;order:-1}.pk{grid-template-columns:1fr}}
+@media(max-width:640px){.hd{flex-wrap:wrap;height:auto;padding-block:10px;gap:10px}nav{order:3;width:100%}nav a{flex:1;text-align:center;padding:8px 6px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.igrid{grid-template-columns:repeat(2,minmax(0,1fr))}.chead{grid-template-columns:72px 1fr}.chead svg{width:72px}.upg{grid-template-columns:1fr 1fr;gap:10px}.slot{min-height:190px;padding:12px}.res .it{width:calc(50% - 6px)}.inv .sell{opacity:1;position:static;margin-top:8px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<pattern id="h0" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="2" height="6" fill="#fff" opacity=".16"/></pattern>
+<pattern id="h1" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.4" fill="#fff" opacity=".18"/></pattern>
+<pattern id="h2" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-20)"><path d="M0 5h10" stroke="#000" stroke-width="3" opacity=".18"/></pattern>
+<linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
+</defs></svg>
+
+<header><div class="wrap hd">
+  <a class="logo" href="#cases"><i></i>COBALT</a>
+  <nav><a href="#cases" data-v="cases">Кейсы</a><a href="#upgrade" data-v="upgrade">Апгрейд</a><a href="#inventory" data-v="inventory">Инвентарь <span id="invc"></span></a></nav>
+  <div class="bal"><div class="chip"><span id="bal">0</span><span class="coin"></span></div><button class="btn pri add" id="bonus" title="Получить 1 000 демо-монет" aria-label="Получить 1 000 демо-монет">+</button></div>
+</div></header>
+<div class="feed"><div class="wrap feedin" id="feed"><div class="feedlbl">Живая лента<span>онлайн</span></div></div></div>
+<main class="wrap" id="app"></main>
+<footer><div class="wrap"><span>Демо-версия: монеты ненастоящие, пополнения и вывода нет, цены условные.</span><button id="reset">Сбросить демо</button></div></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const RAW=[["AK-47","Safari Mesh",1,58,"rifle","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwlcK3wjFL0P-re6xSNPGdMWuZxuZi_rIxSirkkElyt2qEzI2heXiTaVIiX5siROQJtxnul4XnYbvgswOMgolbjXKpnRk9Yjk"],["AK-47","Black Laminate",2,208,"rifle","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwlcK3wipC0POlPPNhIf2sDHCvzedxuPUnGnzjlh51sTyAzomrICnEbQByWcciTOQIsBG_m9LiZOLh7wfdi91DnzK-0H1Z7oynag"],["AK-47","Emerald Pinstripe",3,330,"rifle","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwlcK3wiFO0OKnZrd5MvmDC1iRyrohj-1gSCGn20t-422Bn4v6eH_FaFcpWcFyRrRbsRK9xN3lNOK0tFPX2YJBmS_4iytXrnE8zwmR9Cc"],["AK-47","Midnight Laminate",3,217,"rifle","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwlcK3wjFU6s2neq1pJeOQC2mE_v5jovFlSha_nBovp3PRnt36d36UOlUmCcF2TOZfsRC_ldW1ML625AbZ2dhHyn_7jSgauCtp_a9cBpVVSdXG"],["AK-47","Jet Set",4,2591,"rifle","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwlcK3wiFO0OWrZKhSNOKSGGKcxOpJseo9GBa_nBovp3ODydescy_FbVcoDZMkReYP4xC8w93jY7u35AeK2IhMmC__2itN73pv_a9cBpGGBr1j"],["AK-47","Red Laminate",4,2113,"rifle","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwlcK3wipC0POlPPNhIf2sAm6Xyfo4tucxS3rjwRx_42zRwo6pdSnCPwAmX5ohFOIJsUTqwdThNOi0s1TajZUFk3t5vdi_Cw"],["AK-47","B the Monster",5,12652,"rifle","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwlcK3wiFO0P24bbZ9IeOAMWqfz_1itfNWTiLnwiIrujqNjsGocC6QPQNyA8FxReZYtEHrw4ezMe_nsgbWjYIXni782ipA5yxv5OkET-N7rajaE730"],["AK-47","Nightwish",5,9374,"rifle","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwlcK3wiFO0POlPPNSLvmUBnOHyP1-j-1gSCGn20glt2nXnt78cnKUbwN2XJp2R-ZbuxHqlNXlMLiw5AHc3toWnCur23hXrnE8p0T2bx4"],["AK-47","Fuel Injector",5,8829,"rifle","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwlcK3wiVI0POlPPNSM-WDC3WTye9kt-RtcCW6khUz_WuGy9_8dHuRbg5xW5IjQ-BYshK9mta0NLmw4lDa2o0Wni_3iy4f6np1o7FVB0pWHHg"],["AK-47","Wasteland Rebel",5,27390,"rifle","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwlcK3wiFO0Oa8YaZ4NPWsD2zEltF6ueZhW2fgkEh35m3cmIusIn6TbwMpWJJxReMKtBHsw4HhM7nh4gTc3YJCxXr2kGoXudZyw1tq"],["M4A4","Urban DDPAT",1,41,"rifle","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8ypexwipC0PaqeKV5H-WBDFicyOl-pK8xF3DjzR5_4zncnouhcSjGPQ8jA5B3ELFbuhPqloDkPrvjsgXY2t5N02yg2Rf5X8A9"],["M4A4","Naval Shred Camo",1,20,"rifle","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8ypexwipC6s2sZLFoH_3HDzOvzedxuPUnFnCxzElysG_Wydz9c3-VaARzXpEhEeVethDtx4LvPujktgbYiogTyDK-0H1inonrSw"],["M4A4","Faded Zebra",2,86,"rifle","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8ypexwjFL0OirarZsI_GeMWWH_uJ_t-l9AXu3zBkhsDyHz4z9dXmVagJzW8MiQbFetBfrkNHhZbjr51CMiN8TyS_gznQeEoYBjXk"],["M4A4","Turbine",3,776,"rifle","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8ypexwi8P7qaRbrF-Kf-dMWuZxuZi_rRtGiriwUgh5m6Bn9z4IHLEOA4gDpZxQOULsUW9k4eyMOLitQzd3opbjXKpOa4i6Kc"],["M4A4","Falak",4,3384,"rifle","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8ypexwi8P7qaRbqVhIfusAm6Xyfo44rc-GX21zU515mzVzYypIHvEa1IkCMYlQu4NukTqx9DhZLux4FbejZUFk3sZOZxOsw"],["M4A4","The Battlestar",5,24742,"rifle","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8ypexwiVI0P_6afBSMPmcAGKV09F6ueZhW2fjxB9_4GqEyN6vdi_BPwQgWZIkRLYD4Ba_kILgYeOz4lbagthBz3_9kGoXuZIYHoDp"],["M4A4","X-Ray",5,13079,"rifle","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8ypexwiFO0Oq8ab1SLaSsAm6Xyfo46LAxTHrgxU8lt2WHmNf7cS-Ub1JxDpQkQecO40OwxN2yZbvg41DciJUFk3vXysuZ3Q"],["M4A1-S","Mud-Spec",1,25,"rifle","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8ypexwjFS4_ega6F_H_eAMWrEwL9lj-xgQzqjkB4YvzSCkpu3I3rGP1JxDJpwEbEJ40G6mtfjPuqx7wTf3d5AzHn5hy9AuH5p4u9QBb1lpPNjrdVvDA"],["M4A1-S","Rose Hex",2,46,"rifle","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8ypexwjFS4_ega6F_H_iKMW-V2e9xv-9WQyC0nQlp6mzTyNr8eH3EOAAmXMQjEOdZtxC7mt3gMuuw5FSL3YlNn3qv3CxO5jErvbgiwdR6KA"],["M4A1-S","Dark Water",3,168,"rifle","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8ypexwjFS4_ega6F_H_GeMX2Vw_x3j-VoXSKMmRQguynLzI6td3-TPQAlD5slR-EJ5hDux9XmMe7i71CI2t8UzSuthi9OvSlo6vFCD_TltxSe0A"],["M4A1-S","Atomic Alloy",4,860,"rifle","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8ypexwjFS4_ega6F_H_GeMWrEwL87o95oQyW8jCIooTyLnYrGLSLANkI-D5d2FrENtRG7wNDvZe-3slfci9pFmHj8jSof6yZjtugEB6QtrKTXhxaBb-PhITXxPA"],["M4A1-S","Party Animal",4,3123,"rifle","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8ypexwjFS4_ega6F_H_iKC1iRz-d7se1WXzu6mwkY6m2WpYPwJiPTcFNxDcMjEeUIuxK-wNWyPrzj4wePiIxGmCj5jngcuCpvt7wBAKFw-KbJz1aW-PVDUm8"],["M4A1-S","Mecha Industries",5,9436,"rifle","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8ypexwjFS4_ega6F_H_eAMWrEwL9JveRqRyiMnBMjpi6RiIb8MhTLN1F4TowiE7EMtRW7ltzlMbvi5wPej4pDmCT2i3tKuHo4sOoEWKFz8qPS3F7BL_Rjtn0I4s52"],["M4A1-S","Welcome to the Jungle",5,4704,"rifle","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8ypexwjFS4_ega6F_H_OGMWrEwL9Jo-9oRCyMmRQguynLzYqgInjGZlcnX5ciE-IPthLrkN3hYu_ltQPW3Y1NzSn-jCpJ6ydpsvFCD_TdxQe8NQ"],["AWP","Safari Mesh",1,29,"sniper","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwiYbf7jJk4ve9YJt5If6sAm6Xyfo45uU7HS_nzU914z_dzImtdXyQZlMjCJIkFOUI5ES9k9PkPriz71bdiJUFk3tlgygeXw"],["AWP","Acheron",2,78,"sniper","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwiYbf9Ttk4eetZKFsMs-ABXKczf1JouRtTSWmkCIrujqNjsH4eC-ROFMkDccjR7EDsBCxlN2xZu7jtlaNj4pMxSr8hiIc53tt67kHT-N7rafi4HxI"],["AWP","Exoskeleton",3,502,"sniper","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwiYbf-jFk7uW-V6F1L-OYC2uV1eF4j-1gSCGn20km5zyEmd2qc3uWZwcnA5MiELIJtxa_w9OyN-nh5wKKj4kTyn78hyNXrnE83OTew2I"],["AWP","Graphite",4,4092,"sniper","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwiYbf_C9k7OC7ZbRhJc-RHGaGztF6ueZhW2e2k0l2sW_WzN7_cS6SbgV1CsF3TOEI4EOwloGzNLzg5g3fiIpHxC78kGoXuTqeOjwH"],["AWP","Ice Coaled",4,1043,"sniper","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwiYbf_DVL0PutbZtuL_GfC2OvzedxuPUnS3u3wR8lsTzTn4qqcXuXOlQmCpUiQOdYtUG_ltXgP-u04wWL3Y9NnjK-0H2dw8uldQ"],["AWP","Fever Dream",4,2233,"sniper","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwiYbf_jdk7uW-V7R-OfObAXeR1eZJvOhuRz39kE1w4jiAzNiod3qTOgcgXpAlQ-ML5hjqxtHjZOrrtlHWit9EyCj9iDQJsHhCZP-wUg"],["AWP","LongDog",5,11561,"sniper","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwiYbf_DVL0P6hZqNpL_esAm6Xyfo44rNtFi_kxhx-4WvWnImoJ3mTblJzDJFzR-QP4EK4m9XjZbvk7lCLiZUFk3u2JoT1UA"],["AWP","Man-o'-war",5,4633,"sniper","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwiYbf_C9k7uW-V6NhL-KKMWuZxuZi_uM5HXG3xhh_t2iBnI2ucn3EZwEjDpJ0Q-dY5EPrxNTiYevj7gXa2IhbjXKpQIFOiXU"],["AWP","Fade",5,32040,"sniper","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwiYbf_CNk7uW-V6JsJPWsAm6Xyfo45-c5GXDnwB534DuEwtuoIHOfaAYiAsYjF-QItUaxmoC0MO_h5ALcjJUFk3sEzfdk4w"],["AWP","Containment Breach",5,7234,"sniper","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwiYbf_jdk7uW-V7JkMuWAMWuZxuZi_rQ6SXq1xURysj_Vw4uhJHOVPQ8oCZt4QrRbtRi6ldPlPu_g4FHaiYNbjXKpcPI_17A"],["Desert Eagle","Night",1,24,"pistol","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL1m5fn8Sdk_P2RZq1qKOSsAm6Xyfo4seVrHHjmzRhz42XUm4mgIC6TaQYkXpMjTLIIsRawl9HhYbzktFPfgpUFk3u310nzMg"],["Desert Eagle","The Daily Deagle",2,44,"pistol","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL1m5fn8Sdk5-urV6dsMs-EHGaA_uJ_t-l9AXm3kxh162qHy9-pd3PEagMmDJMkRuEK4BG4x9zhZe-07gPdiotMyivgznQej0ovEM4"],["Desert Eagle","Sputnik",2,147,"pistol","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL1m5fn8Sdk_OKRe7RsI_WBD2SV_ux6peRWQyC0nQlp5W6Hydz_In7CPQMjWcYmQrZZ5xLumtCxZrnhsQ2I3dkTmCz5jyoaujErvbhRuDcF4A"],["Desert Eagle","Trigger Discipline",3,573,"pistol","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL1m5fn8Sdk7OeRbKFsJ8-HHG6Xxutkj-VgXCq6hREuvTi6lob-KT-Ja1UlWMAkTOMCt0G9kIHlP77l5FbW344XxX_4iSJJv31r4bxRUKUn_rqX0V-d-rquYA"],["Desert Eagle","Hand Cannon",3,158,"pistol","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL1m5fn8Sdk7uORYKVjJPOSAGmfz9F6ueZhW2eww0t-6mrUn977cinDZ1IgD8YiTeUIthjpk9zkYem04wTXj4oRnCv7kGoXuTIzWSlA"],["Desert Eagle","Heat Treated",4,3769,"pistol","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL1m5fn8Sdk7uORbKFsJ_yWMWSR0utJuOB7Syy9kBkY4QKJk4jxNWXGbQZ0CZpyTeBf4xO4m9y1Nuy05wHYg4lNySWr3C1Luyhu4LkKA6As5OSJ2JAJXn6j"],["Desert Eagle","Code Red",5,17610,"pistol","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL1m5fn8Sdk6OGRbKFsJ_yWMWaXxvxzo_JmXRa_nBovp3PRmNj4c3mTb1RxC5cjF-EItRnrlNzkYrnk5gaI3Y0UmyX52H9K7ixs_a9cBsGEcOCn"],["USP-S","Para Green",1,42,"pistol","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLkjYbf7itX6vytbbZSM_-sBW-RyudJt_NsSieMmRQguynLw9erJynFawZ0XMd0FLVZ5he4lIe0Puvq4gDfi9oQyy3_j3gd6Hw65PFCD_QfWpQsfw"],["USP-S","Silent Shot",2,44,"pistol","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLkjYbf7itX6vytbbZSNeODHViDyOJzvvVWTSaqqhEutDWR1Nf8cn_CPAQmW8Z5Ee8P4UbuxILmMLu3tAXYj4hByyWsjCscvy89sOYcEf1yCvXTIoM"],["USP-S","Torque",2,87,"pistol","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLkjYbf7itX6vytbbZSI-WsG3SA_v5kv-Z7SjqgnAsYvzSCkpu3cH2eZgcgD5cmTOQK5BftlobvY-zk4gCN2I4UyX-s3XhI7S4_supXA71lpPNCDDeLhA"],["USP-S","Guardian",3,143,"pistol","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLkjYbf7itX6vytbbZSI-WsG3SA_ut6teZoQT2MmRQguynLyd76I32fbFUkD5EmRu4Ct0O4m9fmY-zlsQSMiN9CnHj2jitL531o4fFCD_TZrkjVNw"],["USP-S","Ancient Visions",3,617,"pistol","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLkjYbf7itX6vytbbZSM-CsD2mTyOt4pN5rXSC0nQkYvzSCkpu3eHiSOAB0DsMkTOcJtRjtwNG1ZOvq4wDe2t1AzCuojy1JvSpp4ewKVr1lpPOm90TY1A"],["USP-S","Jawbreaker",4,1702,"pistol","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLkjYbf7itX6vytbbZSNeODHViUzulxqd5lRi67gVMl62nUyd2scnOVPAcgA5J2TOFY5xLrlN22YbzgsQaI2IlHyiWojnwa8G81tErOD-_J"],["USP-S","Kill Confirmed",5,11629,"pistol","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLkjYbf7itX6vytbbZSI-WsG3SA_uV_vO1WTCa9kxQ1vjiBpYPwJiPTcFB2Xpp5TO5cskG9lYCxZu_jsVCL3o4Xnij23ClO5ik9tegFA_It8qHJz1aWe-uc160"],["Glock-18","Sand Dune",1,33,"pistol","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL2kpnj9h1I4M29aappH_KBD3Gf_uJ_t-l9AS_gwE4i4GTdyIn6IinEalUhC5t5FOMN5BK7xobiPung7wbWiolNzS_gznQeDKgSRyc"],["Glock-18","Warhawk",2,49,"pistol","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL2kpnj9h1c_M2pZKtuK8-HBnKexetkj-V8XD2MmRQguynLwo34eXjBbgQnCMB1Q-QN5EXrkdfkNu7m5Ffd2YoTzyr52H5B7nk-5PFCD_Q2xs5K0Q"],["Glock-18","Wraiths",2,32,"pistol","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL2kpnj9h1c_M2pZKtuK6HLMXCCwPp-qfJWQyC0nQlp4T_Xnoz8dCmfZlUgXsd5RbMC40WxkdXnP7nl4wHXi9oUyH_9jilIuzErvbjBKaM58A"],["Glock-18","Royal Legion",3,620,"pistol","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL2kpnj9h1c_M2pZKtuK6HLMWaHwPxyj-1gSCGn20gksm_Uyo7_JSmeOARyXsEhFLQMsUW_wIXuP-rj71CIiotAzCqoinhXrnE8DvG09t0"],["Glock-18","Fade",3,244,"pistol","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL2kpnj9h1a7s2oaaBoH_yaCW-Ej-8u5bZvHnq1w0Vz62TUzNj4eCiVblMmXMAkROJeskLpkdXjMrzksVTAy9US8PY25So"],["Glock-18","Gamma Doppler",5,2924,"pistol","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL2kpnj9h1a4s2paalgIc-XAXeAzetkj_FhTjq2xiIgvzKGkbD1KCzPKhgmWcN0FLJYtUK7k4DgMuOx7g3ajNhAyH37iygc6ypt5-pQUassqaCFkUifZvBAXI_s"],["Glock-18","Fully Tuned",5,6241,"pistol","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL2kpnj9h1c4_2tY5tnJOCWC2yvzedxuPUnS3HqzR9152_UyNigeSqWa1BxW8ElRLJfshfpkNHuZO_n4ADd2IxBxDK-0H3ID5Y8zA"],["P250","Sleet",0,6,"pistol","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLhzMOwwipC6s2tabZSN-KSHljD_uJ_t-l9AXCwxhwi6j_Syoysc36TbAAhXpYiRuIPshLsk4bnYemw7wCKiNoUyC7gznQekhpLnpY"],["P250","Whiteout",2,77,"pistol","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLhzMOwwjFU0OWmYbBoL-WHMWuZxuZi_rJqTCq1wUUh6mSBntaqdHyTPFdzXJQjTeMLskTrk9zlN-7lsgyM34lbjXKp2HY6z6k"],["P250","Splash",3,614,"pistol","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLhzMOwwjFL0OG-ZKV-KM-DXDLA_uJ_t-l9AXDrxh4i62vTzNyrc3zEP1MpWJN2EOMN5kTpl9K2Zb62slTdi4NMzC7gznQe9E-5MVM"],["P250","See Ya Later",5,6553,"pistol","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLhzMOwwiFO0OL8PfRSI-mRC3WT0-F1j-1gSCGn2x9ytmzWnN6pInjGOwMlDZp0EORe5BHsx93lP7zr5wzbiI5AyXr_jS9XrnE8gQrIgng"],["Five-SeveN","Jungle",0,5,"pistol","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL3l4Dl7idN6vyRe6tSKuWdCWuV_uJ_t-l9AXy3wEok5G6Gw9uocnKfbQRzXpJzQ-Ne4BLsm9LnNrzk7wWKiIxNxSngznQeNadjO4s"],["Five-SeveN","Fraise Crane",2,55,"pistol","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL3l4Dl7idN6vyRe6toH-CaAGyvwvx3vuR6cCW6khUz_WmHno2ueSmRbFAmC8MjF7EPsBDtwdDkZe_n41fYithDzyWo2CwY6nx1o7FVHGyLYB0"],["Five-SeveN","Angry Mob",5,4320,"pistol","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL3l4Dl7idN6vyRa7FSJvmFC1iDxPhzvt5oQS6hjCIrujqNjsH_cy2RagUjA8BwR-de5hjskNflNrnqsgaLiYgRyyythitM7Hw-sekKT-N7rXEld5dH"],["MP9","Bee-Tron",0,6,"smg","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8js_f7i1e0OurZKhiN8-RB3OD_uJ_t-l9ASrhzRt062_Qm4n8cn-XbFQkCcMkTLQD5EW8m9TjM--34gXf2Y1Hzn_gznQepx3qArs"],["MP9","Featherweight",2,89,"smg","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8js_f_jdk4uL3V7d4MPWBAm6XyfpJvOhuRz39wB9x6jncwtyvd3jBPw8gCJFwR7YItRW8kNK0P--27wLe391NzCyq3zQJsHiOu4WQDA"],["MP9","Music Box",2,41,"smg","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8js_f_C9k4vu8aaNoH_afAXCV0_1JveR9TiW6liIrujqNjsGtcCmeOw8gAptyFLVb4BaxmtGyML_n5QXW2owUm3j5hi4dvHlr57sET-N7rSSys4ef"],["MP9","Starlight Protector",5,18706,"smg","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8js_f-jFk4uL3V7d5IeKfB2CY1dF6ueZhW2flkUtztz_SzYypJSqRalUhDJNwQO4PsBXtx9HkN-K37w3bgohGmHn3kGoXuZ3lRdvF"],["MAC-10","Tornado",0,6,"smg","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8n5WxrR1I4M26Z7ZjIfScMWuZxuZi_rg7H322kxgj62vQn9aheC7BblUgCZolReUNsBXukdLgP77r5A3fid1bjXKp3olIKis"],["MAC-10","Whitefish",2,65,"smg","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8n5WxrR1c_M2jaac8cM-VB3SY_ux3ufVWQyC0nQlp52jdwt-vdnyeP1QoDZQlTeQNtRO-w4e1ZeKzswCM2INHynn3hixPujErvbg9KuBZSA"],["MAC-10","Tatter",3,404,"smg","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8n5WxrR1Y-s2lZ7Z4MOSsAm6Xyfo4tbY7H3q1xRt152TWyt6tc3ifaVcmDppxReVethawlYHmNO6ztQbciJUFk3uxmhdQIQ"],["MAC-10","Neon Rider",5,1959,"smg","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8n5WxrR1Y-s2jaac8cM-dC2ie0-dytfNWQyC0nQlp5DzTntmgdC7COABxX5NxQrUOtUS5w4LgMu6zsVCK2IJCmyisjitM6DErvbicsEA0SQ"],["UMP-45","Green Swirl",0,9,"smg","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLkk4a0qB1I4PGmV6x4JeObB2GE_upzo-B9cCW6khUz_TiBmIv4dCjBZ1RzX5txE-IOt0Lsk9zkY7y04QfYjN4RmCv22nxAvXp1o7FVlEIYfjU"],["UMP-45","Bone Pile",2,59,"smg","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLkk4a0qB1I_829Y7FhLM-XB2aX0-97j-N7Tj-8qhEutDWR1I6rcX3GblRyD5V1TecIsxPukdbuYeqz4Q3ZjopMyiyrjHgfuCdqt-kcEf1yvOcVYJ0"],["UMP-45","Fade",4,659,"smg","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLkk4a0qB1a7s2oaaBoH-WeHlicyOl-pK8_HHzmzU52sTjWntegc32faAR2DMEkELMI4xmxw4G1Yrnn4FCM3d4Q02yg2U-vv27j"],["P90","Sand Spray",0,9,"smg","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLhx8bf7jJk_OK8ab1SM_GdClicyOl-pK88Sn3gxU91sGiAw9mreSqROgJyCsF5EOVf50S_x9SzP7iztlaLiYJF02yg2VFl2-bi"],["P90","Glacier Mesh",2,97,"smg","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLhx8bf7jJk4ve9YJtqLPGQB2KC_uJ_t-l9AX3ikERzsGiDmYuucijGbVNzXpMhELEOsEG9ldDnM-7n5QfW2dkUmHngznQeLgH7yAw"],["P90","Randy Rush",3,139,"smg","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLhx8bf7XsL0OCvZqB0H-KGHW-vzedxuPUnGCy3lhsj6zmAyYn6eXyQbwMhApAmFu8C5xTpktHjMejl71aPjtkQnjK-0H3AcMEIag"],["P90","Asiimov",5,2352,"smg","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLhx8bf_jdk_6v-JaV-KfmeAXGvzedxuPUnTSjikRgksjuBzoz4dXLFb1QoC8QlTLQD4EPqk4LvN-Pns1aMioNBzTK-0H3gQVv65g"],["Galil AR","Tornado",0,11,"rifle","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL2n5rp8SNJ0OGhV7BiMv6SCmivzedxuPUnGHGywEtysm7Xy9qudXqWbwZ1XsRxQeIDs0W7mtbkM-ux4VCL3oxCmDK-0H3kO6HdPw"],["Galil AR","Metallic Squeezer",2,89,"rifle","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL2n5rp8SNJ0OG-V6t7JeKDD3SD_v53ue99cDm2myIqtimElrD1KCzPKhh1W5N4EeQJ4ELuwNXgYu3r7gHe2ItExC_3hitL6C1o6-sEB6J0q_eBkUifZqkJVocB"],["Galil AR","Phoenix Blacklight",3,241,"rifle","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL2n5rp8SNJ0OG-V7RlL_WdB3-v1e9xo955WjujmRgYvzSCkpu3JyqTblQhX5dxTeMJ40Pux4C2MOyw51DXjYtAyH7_jy9JuCk45LpWWL1lpPNjwyLnRw"],["Galil AR","Chatterbox",5,9831,"rifle","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL2n5rp8SNJ0PG7V6NsLPmfMWaS0-9lue5ncCS2kRQyvnPXnIn7eSrEZ1AnD5NxTeII4ESwxN3jN7zl5QHXjdhAnyuo2y9Nv3xs_a9cBuAhdjfO"],["FAMAS","Contrast Spray",0,8,"rifle","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL3n5vh7h1I_829eLZsOc-fB2CY1aByseI-THiwxU1-4j7dnI74eHOUaQciC8d4ReEC4RLpwNXmYrjh4wfflcsbmhid3JyN"],["FAMAS","Dark Water",2,34,"rifle","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL3n5vh7h1a4s20baZ_Ic-XD3Wb_uJ_t-l9ASywkUsmsjzdmdiqIiqXaQ4oDJF0RuNZukO-ltflNu_mslffg9gTnC3gznQeYZiQwTg"],["FAMAS","ZX Spectron",3,152,"rifle","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL3n5vh7h1Y-s2oaalsM8-AHmKT1fx5vt5lRi67gVNxsDvTyNyueHOeaVVzCcN1EbVZtRK5k4LkNOnj4wbe2tlMxH_-jyNN8G81tGqq3pxL"],["FAMAS","Bad Trip",5,8053,"rifle","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL3n5vh7h1d7v-ve5tvIfSHHG6A_uJ_t-l9AX6xzExytWndzdj6eCrGb1MkWZB2TOBc4xK8mtHkZezrsQOPjoITyi_gznQezHhrR0c"],["SSG 08","Green Ceramic",0,5,"sniper","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLijZGwpR1I4M2tbbZsLfmQMWCCxOt4j_J6SHnrqhEutDWR1Ir9cnvCZwN2X5IiEOQKtxDsxofnYu7k5ATeg4xCny-o2yNKuy0_5r4cEf1ysR10Fgo"],["SSG 08","Dark Water",2,49,"sniper","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLijZGwpR1a4s20baZ_Ic-XD3Wb_uJ_t-l9AXriwk1y6mqDyov9eXyTaAFzD5R4RrFYsRC4k9fhML7itQGPio9EyX_gznQeRZeU19w"],["SSG 08","Blood in the Water",5,5514,"sniper","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLijZGwpR1Y-s29YKV_K8-fB2CY1aAmsbFtFnDilkUl5j7UzoqsInmVaFd0XMMlELYDshbuxNPvP-yxtlCMlcsbmlWiixNl"],["Nova","Polar Mesh",0,6,"shotgun","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL_kYDhwjFL0P-re6xSIeKQGm6T_u15vvV7TjqnqhEutDWR1I7_dCmXbgEmWJYiFuZc4BPpkoWyYe3jsVbejt8QyiutjXxPuic45-wcEf1ynwKdBSU"],["Nova","Blaze Orange",2,67,"shotgun","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL_kYDhwipC0Pq7ZrBoMs-RAmaKxNF5ouBnSCyMmRQguynLz9v7In7CbFd2XpciRLUL4EHumoCyM-Lh5gXeiYtAzC-tiH8c6Ctu6_FCD_RtjAd6hA"],["Nova","Bloomstick",4,870,"shotgun","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL_kYDhwiFO0OG-eq1jJ8-dAXGR_uJ_t-l9AXDrxU4msD_UzN2qIy6Va1chXJJxFu8OtBO5l9fjZLnh4wXd3olBmCzgznQeBg5SBVo"],["XM1014","Charter",0,8,"shotgun","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLpk8ewrHZk7v-RabF5KP-BB3OJ_uxkv_ZncCW6khUz_W3Tw9ypcXmSbwQoC5IlRbRZ4RK5wNLlNeq04AbXjopHnC_8hyoY7C11o7FVhjRGDrg"],["XM1014","Blaze Orange",2,70,"shotgun","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLpk8ewrHZk5-uRYLFjNPWBMWWcwPRzj-57Tie0kCIrujqNjsGtdSiVbVBxCpJ5QuFbsUPpk9G2Mb6ztAza2IhDzyuojitB7Ck5tuxTT-N7rSTH9lIp"],["XM1014","Incinegator",4,2137,"shotgun","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLpk8ewrHZk7OeRcKk8cKHHMW6ewud4tfNoWyahqhEutDWR1NuuJXqWO1d0CsdyE-9ctxPpkYDmYr6zsgKLgt5NnC33in9B7idi4u8cEf1ypt9Mlvk"],["Karambit","Stained",7,240739,"knife","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL6kJ_m-B1Q7uCvZaZkNM-SH1iWzvx1teVWQyC0nQlp5zmEyI6rcC7DZg8pXpRyQOMOsBG-xNaxZbzl4wPdit5Azij3239MvDErvbgAJOXq8Q"],["Karambit","Gamma Doppler",7,81173,"knife","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL6kJ_m-B1Q7uCvZaZkNM-SA1iXwON7sd5tQDmjmRg1jC2Nm5z8cxTLN1F4ToxzRbQMukK6k4HnZe3k4gPW34hFmCWrjCgd5yk55-1RBfB0rq2D2w7FL_RjtjtuH2jv"],["Karambit","Night",7,101067,"knife","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL6kJ_m-B1Q7uCvZaZkNM-AAVieyOl-pN5lRi67gVNxsmzXyd2tJ3-QPwB2W8MkFu5YshG8lN3jYbnm5wTc34NNzS_423wd8G81tLSi0nj9"],["Karambit","Case Hardened",7,192374,"knife","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL6kJ_m-B1Q7uCvZaZkNM-SH1ifyOJztN5iQSC1kCIrujqNjsH7eS2XbwEgXJN3F-YCsBW8m9a1Zbnn5QXZgosXnC_73yxI7is46roHT-N7rZhD0t9F"],["Karambit","Crimson Web",7,36356,"knife","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL6kJ_m-B1Q7uCvZaZkNM-bF1iHxOxlj-pnRi-2qhEutDWR1Nv9cC3Ga1InC5ZyQbIO4RS_xtXvMO7isVbW3t9Dy3is23hMu3s65rocEf1ykr87S6E"],["Butterfly Knife","Ultraviolet",7,198594,"knife","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL6kJ_m-B1Z-ua6bbZrLOmsHWiv0ftkoO1scCW6khUz_WuHyor4cnLEPAMjD5F2FOcLt0O-ktLgMLvg7wbYjIJNmH-viX9A6351o7FVdgPZdkU"],["Butterfly Knife","Autotronic",7,54235,"knife","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL6kJ_m-B1Z-ua6bbZrLOmsCXSvw_tipOR7SSWqqhwypzKRiID3KCj4Ml93UtZuROIDtUawltG1N-Pj4gaMg98Xyy2q2CxN63k54uwHBfd0-_GEhwHBOap9v8dVISN0PQ"],["Butterfly Knife","Tiger Tooth",7,93977,"knife","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL6kJ_m-B1Z-ua6bbZrLOmsD2mv1edxtfNWQDuymxoijDGMnYftb3mfOg8hAsFzRrYCtxKxxtPlZOnl5gaM3ogQmX_7jnkdvHppseoGVvI7uvqAJhUGkWs"],["Butterfly Knife","Doppler",7,217863,"knife","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL6kJ_m-B1Z-ua6bbZrLOmsD2qvxeFmoO1sXRajnRw0tm-6mLD1KCzPKhh2DMckEeYNshC6koe1Munq5AbbitgTyyX6jixL7i5qteYLA6Mh-vWGkUifZkSF3e67"],["Butterfly Knife","Doppler",7,205746,"knife","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL6kJ_m-B1Z-ua6bbZrLOmsD2qvxeFmoO1sXRajnRw0tmy6lob-KT-JOgRzAsZ3RuNfs0a5x9HhYuLj4gbbg99NySr6iy4d6C9t4r0EUqF0qLqX0V8wFp5G5A"],["M9 Bayonet","Ultraviolet",7,122045,"knife","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL6kJ_m-B1Wts2sab1iLvWHMXSf_v5jovFlSha_nBovp3OAzd6qcX6ROFd1X5QkF7MDuxDpxIDgNb_msVTbiI4XzCit2iMfvH1v_a9cBqI-pjxG"],["M9 Bayonet","Doppler",7,180437,"knife","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL6kJ_m-B1Wts2sab1iLvWHMWad_up5oPFlSjuMhRUmoDjXpYPwJiPTcFR0D8Z3F-Nb4xS6x4DjNe2x5A3eiNpMzyr6jCpPvHk95O0GAKpz-fbJz1aWGfxjapk"],["M9 Bayonet","Case Hardened",7,160743,"knife","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL6kJ_m-B1Wts2sab1iLvWHMWaB_uF_vORtcCK9nBsijDGMnYftbyrDaAIpCpBzRe8CsRW9xNSzMOjitQDfg41CzSv93Csb7CdssewCV_A7uvqA9DIYVzA"],["M9 Bayonet","Scorched",7,46623,"knife","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL6kJ_m-B1Wts2sab1iLvWHMXSA_up3oPFlSha_nBovp3PSnNj6dnnEbA4oDZB0TbIP5BTulYG2NO3q4lTWjYpAyi79jHtNvHo6_a9cBpN31nKp"],["Bayonet","Case Hardened",7,88657,"knife","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLzn4_v8ydP0PO_V6tkLPWXMWuZxuZi_uRrSXDlzUtw4WTRwtj4eX6XPAd0XsEiROcNthm-w4HhP-Pq7waKiItbjXKppDMdu0I"],["Bayonet","Fade",7,70613,"knife","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLzn4_v8ydP0POvV6JsJPWsAm6Xyfo45-BrHniwzUh24jjVm4qgInnCOA4mDscmEeVcsBXtkN22P-yx5waNg5UFk3tAoG85FQ"],["Bayonet","Crimson Web",7,93023,"knife","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLzn4_v8ydP0Pq3V7NoIuOsBWmZx-tJvOhuRz39zUsj6miGyYv9d3rCaQRyWZN5QO9ZskOwmtHkMevr7wzbg4JNn3-oiTQJsHgA11KPDg"],["Talon Knife","Stained",7,167044,"knife","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL6kJ_m-B1M5vahf6lsK_WBMWaB_uh5ouJsSxa_nBovp3PTm96sdnmRPwcnCcB0QeVcsEG-mtLiMunn51CI2YhByy-ojnhLvHo5_a9cBs8s08Rw"],["Talon Knife","Damascus Steel",7,154707,"knife","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL6kJ_m-B1M5vahf6lsK_WBMWaB_up3veB6TDygqgoutzKSpYPwJiPTcAYoAsB4E-cIsRXqktKyMOzm4QWL3d4QziT53ykfu3tqtuYHBaJz8qzJz1aWxqN5i4Q"],["Talon Knife","Forest DDPAT",7,53738,"knife","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL6kJ_m-B1M5vahf6lsK_WBMW-J_upyoOB9cCK9nBsijDGMnYftb33BbwAhX5AkF7ML4Rfuxoe0Zeu3s1Pa2NpEnCj6iSlMv3xq5e4EBfU7uvqAUh6ochQ"],["Skeleton Knife","Tiger Tooth",7,119531,"knife","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL6kJ_m-B1I5PeibbBiLs-SAFiEyOlzot5mXSi9khgYvzSCkpu3dyjBagAlXMB4R-YOt0OxlIe2ZuuztQXdjNhAySn52i5Mv3tj5rlRUb1lpPPHmhG_Tw"],["Skeleton Knife","Doppler",7,93262,"knife","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL6kJ_m-B1I5PeibbBiLs-SA1iUzv5mvOR7cDm7lA4i4QKJk4jxNWWTZg5zDpV4R-QOsEO7lNa2NL_h41Da34tCyCiqhyxN6yxv4OoBVqcs5OSJ2Fw1OS4C"],["Skeleton Knife","Case Hardened",7,67705,"knife","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL6kJ_m-B1I5PeibbBiLs-SH1ifyOJztN5iQSC1kCIrujqNjsGgeXPBagchC5R1TLMNtBawm9bnZbzh4FPZit0UmSqqhi9L6Sto4rtWT-N7rTQK37QV"],["Sport Gloves","Red Racer",6,85988,"gloves","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Tk5UvzWCL2kpn2-DFk6P6hfqFSM-CcHHOv0-91tfNWXSy3qhEutDWR1I77dC7GbQ4kWZNwEOJY5xLtwYHuN7yz7lPe2YgTniz2jn5Nv3lj5O0cEf1yHxfMKhM"],["Sport Gloves","Arid",6,16672,"gloves","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Tk5UvzWCL2kpn2-DFk_OKherB0H_2aAm6EwPxvj-1gSCGn20h3sTvVyoqheX2TbA9zDcFwQOQLtBnpw4bvM-rm4ACMiY5Cnn_63CNXrnE8hMDc76M"],["Sport Gloves","Pandora's Box",6,21868,"gloves","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Tk5UvzWCL2kpn2-DFk_OKherB0H-CGHHecxNF6ueZhW2exk01w4j7cmYn4eHPCbAMhApdwTOIN5BPsx9yyYu605FTeid0Uy3j3kGoXueKyz5wo"],["Driver Gloves","Hand Sweaters",6,57778,"gloves","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5T441rsfhr9kYDl7h1c4_24bZtpMvmFC3WvyuB_pN5oXS6qmRgYtC-An4HGLSLANkI-CZJzROEM4xa7lYbgM7i07lOP3okXmCn4iypM7idt4udXU6p0rqHS3haBb-PCGCVNWw"],["Driver Gloves","Convoy",6,17156,"gloves","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5T441rsfhr9kYDl7h1I4_utY5tgKfyaGmaC2NF6ueZhW2e1wER0smuGyd__dn6VOwd1A5JwQOFY5hi8ktKzNryx5wyPiYwTxX74kGoXue1G57tl"],["Driver Gloves","Dragon Fists",6,44834,"gloves","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5T441rsfhr9kYDl7h1c4_24bZtpMvmFC3Wvxfx3t-5ncDqwlBEijC-AnrD1KCzPKhgkCZdwTeIL4ES5wdXjPrm251Pdi98QzST3jy0d6nxp4e5QAKsk_q3RkUifZohUdPsK"],["Specialist Gloves","Cloud Chaser",6,18627,"gloves","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Tk71ruQBH4jYLf-i5U-fe9V6NhL-aWMXSAxO1_se1gXD2MkQ8mtDKLpY31NC74Ml93UtZuQe4L40bsl9HgM-Lr5lffgtgWnCT63H5O6XxqtehUVaIl-vCDjwiXMKp9v8dT8uAEag"],["Specialist Gloves","Sunburst",6,24853,"gloves","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Tk71ruQBH4jYLf-i5U-fe9V6NhL-aWMXSAxO1_se1gXD2MhggpsSiXiZvGMy7DAVp5Xco0W-VesRKwxtLvMbm07gLbiI1GmX33hywd7Hk45ewEAPIiqfXW2Q7FMLIjoc5U0NHpGGE"],["Specialist Gloves","Forest DDPAT",6,45831,"gloves","https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Tk71ruQBH4jYLf-i5U-fe9V7d9JfOaD2uZ0vpJtOV5Tj2Mkg8itjO6mY70LhTLN1F4TowkQrFYshHsxNKyPu_ntQfYid9By3j-ii9I6StqsOlUV6Aj-aCF2guTL_RjtifunYRS"]];
+const RC=['#b0c3d9','#5e98d9','#4b69ff','#8847ff','#d32ce6','#eb4b4b','#e4ae39','#e4ae39'];
+const RN=['Ширпотреб','Промышленное','Армейское','Запрещённое','Засекреченное','Тайное','Экстраординарное','★ Нож'];
+const P={
+ rifle:'M3 19h17l2-3h38l2-3h20v3h22v2h12v4H92l-2 3H70l-5 3-3 11h-8l2-11h-7l-8 12h-9l5-12H28l-6 7H8l5-8H3z',
+ sniper:'M1 21h27l3-3h36l2-3h9v3h41v3H80l-3 3H62l-3 3-2 10h-7l1-10H40l-11 9H13l9-9H1zM42 11h24l2 2v3H40v-3z',
+ pistol:'M24 11h66v9H58l-3 5h-7l-3 15H31l5-19h-9l-5-3z',
+ smg:'M8 15h76v8H72l-3 4h-8l-1 12h-8l2-12h-9l-4 13h-9l4-13H22l-8 7H6l4-9H2z',
+ shotgun:'M2 18h90v3h24v3H84l-3 3H60l-4 3-2 9h-8l2-9H36l-11 8H11l9-8H2z',
+ knife:'M4 25C20 15 47 11 70 12l5 4-5 7H44C28 23 14 25 4 27zM76 15h33c5 0 8 3 8 6s-3 6-8 6H78l-4-4z',
+ gloves:'M40 6h8v17h3V3h8v20h3V5h8v19h3V10h8v22l6-8 7 4-11 17c-3 3-6 4-11 4H49c-6 0-9-4-9-10z'
+};
+const SK=RAW.map((r,i)=>({i,w:r[0],n:r[1],r:r[2],p:r[3],c:r[4],img:r[5]}));
+const h=s=>{let x=0;for(const c of s)x=(x*31+c.charCodeAt(0))|0;return Math.abs(x)};
+const fmt=n=>Math.round(n).toLocaleString('ru-RU');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mix=(a,b,t)=>{const p=x=>[1,3,5].map(k=>parseInt(x.slice(k,k+2),16));const A=p(a),B=p(b);return'#'+A.map((v,k)=>Math.round(v+(B[k]-v)*t).toString(16).padStart(2,'0')).join('')};
+
+const CASES=[
+ {id:'start',name:'Старт',pr:49,c:'#8b9ab0',g:'pistol',sec:0,f:s=>s.r<=3},
+ {id:'graphite',name:'Графит',pr:149,c:'#a7b4c7',g:'rifle',sec:0,f:s=>s.r>=1&&s.r<=4},
+ {id:'cobalt',name:'Кобальт',pr:390,c:'#3d7bff',g:'gem',sec:0,tag:'Хит',f:s=>s.r>=2&&s.r<=5},
+ {id:'pistols',name:'Пистолеты',pr:99,c:'#5e98d9',g:'pistol',sec:0,f:s=>s.c==='pistol'},
+ {id:'close',name:'Ближний бой',pr:79,c:'#4fb3c8',g:'smg',sec:0,f:s=>s.c==='smg'||s.c==='shotgun'},
+ {id:'ak',name:'AK-47',pr:290,c:'#6f95ff',g:'rifle',sec:1,f:s=>s.w==='AK-47'},
+ {id:'awp',name:'AWP',pr:450,c:'#8b7bff',g:'sniper',sec:1,f:s=>s.w==='AWP'},
+ {id:'m4',name:'M4',pr:260,c:'#5aa0ff',g:'rifle',sec:1,f:s=>s.w.startsWith('M4')},
+ {id:'covert',name:'Тайное',pr:1990,c:'#eb4b4b',g:'rifle',sec:1,f:s=>s.r>=3&&s.r<=5},
+ {id:'gloves',name:'Перчатки',pr:5990,c:'#d9b45a',g:'gloves',sec:2,f:s=>s.c==='gloves'||(s.r>=3&&s.r<=5)},
+ {id:'knife',name:'Нож',pr:12990,c:'#e4ae39',g:'knife',sec:2,tag:'★',f:s=>s.c==='knife'||(s.r>=4&&s.r<=5)}
+];
+const SECS=[['Популярные','для разгона'],['Оружейные','одна пушка, все расцветки'],['Премиум','ножи и перчатки']];
+const RTP=.9;
+for(const cs of CASES){
+  let pool=SK.filter(cs.f).sort((a,b)=>a.p-b.p);
+  if(pool.length>22){const n=22;pool=Array.from({length:n},(_,k)=>pool[Math.round(k*(pool.length-1)/(n-1))]);pool=[...new Set(pool)]}
+  const ev=a=>{let s=0,w=0;for(const x of pool){const q=x.p**-a;s+=q*x.p;w+=q}return s/w};
+  let target=cs.pr*RTP;
+  if(ev(0)<target){cs.pr=Math.round(ev(0)/RTP)}
+  if(ev(6)>target){cs.pr=Math.ceil(ev(6)/RTP)}
+  target=cs.pr*RTP;let lo=0,hi=6;
+  for(let k=0;k<50;k++){const m=(lo+hi)/2;ev(m)>target?lo=m:hi=m}
+  const W=pool.map(x=>x.p**-lo),T=W.reduce((a,b)=>a+b,0);
+  cs.items=pool.map((x,k)=>({s:x,ch:W[k]/T})).sort((a,b)=>b.s.p-a.s.p);
+}
+const roll=cs=>{let r=Math.random();for(const it of cs.items){r-=it.ch;if(r<=0)return it.s}return cs.items[0].s};
+
+let S={bal:5000,inv:[],uid:1};
+try{const v=JSON.parse(localStorage.getItem('cobalt-demo')||'null');if(v&&typeof v.bal==='number')S=v}catch(e){}
+if(window.claude?.hot?.data?.bal!=null)S=window.claude.hot.data;
+window.claude?.hot?.snapshot?.(()=>S);
+const save=()=>{try{localStorage.setItem('cobalt-demo',JSON.stringify(S))}catch(e){}};
+
+const $=s=>document.querySelector(s);
+let shown=S.bal,balT;
+function setBal(){const el=$('#bal'),from=shown,to=S.bal,t0=performance.now();cancelAnimationFrame(balT);
+  const step=t=>{const k=Math.min(1,(t-t0)/600),e=1-(1-k)**3;shown=from+(to-from)*e;el.textContent=fmt(shown);if(k<1)balT=requestAnimationFrame(step)};balT=requestAnimationFrame(step);
+  $('#invc').textContent=S.inv.length?'· '+S.inv.length:'';save()}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200)}
+
+function art(s){const pat='h'+(h(s.n)%3);
+  return `<div class="art"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(s.img)}" onload="this.classList.add('ld')" onerror="this.remove()"><svg viewBox="0 0 120 50" aria-hidden="true"><g style="color:${mix(RC[s.r],'#ffffff',.25)}"><path d="${P[s.c]}" fill="currentColor"/><path d="${P[s.c]}" fill="url(#${pat})"/><path d="${P[s.c]}" fill="url(#sh)"/></g></svg></div>`}
+function tile(s,extra='',attrs=''){return `<div class="it" style="--rc:${RC[s.r]}" ${attrs}>${art(s)}<div class="nm"><span>${s.r===7?'★ ':''}${esc(s.w)}</span><b>${esc(s.n)}</b></div><div class="pr">${fmt(s.p)}<span class="coin"></span></div>${extra}</div>`}
+
+let gid=0;
+function caseSvg(cs){const id='c'+(gid++),c=cs.c,d1=mix(c,'#0e1217',.55),d2=mix(c,'#0e1217',.78),l1=mix(c,'#ffffff',.25);
+  const glyph=cs.g==='gem'?'<path d="M100 72l16 12-16 22-16-22z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" opacity=".9"/><path d="M84 84h32" stroke="#fff" stroke-width="2" opacity=".6"/>'
+    :`<g transform="translate(64 70) scale(.6)"><path d="${P[cs.g]}" fill="none" stroke="#fff" stroke-width="3.4" stroke-linejoin="round" opacity=".9"/></g>`;
+  return `<svg viewBox="0 0 200 150" aria-hidden="true"><defs><linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${d1}"/><stop offset="1" stop-color="${d2}"/></linearGradient><linearGradient id="${id}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${l1}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs>
+  <ellipse cx="100" cy="136" rx="70" ry="7" fill="#000" opacity=".45"/>
+  <rect x="32" y="56" width="136" height="76" rx="11" fill="url(#${id}b)"/>
+  <rect x="32" y="56" width="136" height="76" rx="11" fill="none" stroke="${c}" stroke-opacity=".5"/>
+  <rect class="glow" x="40" y="52" width="120" height="6" rx="3" fill="${l1}"/>
+  ${glyph}
+  <g class="lid"><rect x="27" y="36" width="146" height="24" rx="8" fill="url(#${id}l)"/><rect x="27" y="36" width="146" height="5" rx="2.5" fill="#fff" opacity=".28"/><rect x="58" y="54" width="14" height="10" rx="2" fill="${d2}"/><rect x="128" y="54" width="14" height="10" rx="2" fill="${d2}"/></g></svg>`}
+
+const V={};
+V.cases=()=>`<h1>Кейсы</h1><p class="lead">Открывай кейсы, улучшай дроп в апгрейде, продавай лишнее. Это демо: монеты бесплатные, кнопка «+» рядом с балансом добавит ещё.</p>`+
+ SECS.map((sc,k)=>`<h2>${sc[0]} <small>${sc[1]}</small></h2><div class="grid">${CASES.filter(c=>c.sec===k).map(c=>`<a class="case" href="#case-${c.id}" style="--cc:${c.c}">${c.tag?`<span class="tag">${esc(c.tag)}</span>`:''}${caseSvg(c)}<b>${esc(c.name)}</b><span class="pp">${fmt(c.pr)}<span class="coin"></span></span></a>`).join('')}</div>`).join('');
+
+let cur=null,cnt=1,fast=false,spinning=false;
+V.case=id=>{cur=CASES.find(c=>c.id===id);if(!cur)return V.cases();
+ return `<a class="back" href="#cases">← Все кейсы</a><div class="chead" style="--cc:${cur.c}">${caseSvg(cur)}<div><h1>${esc(cur.name)}</h1><p class="lead">${cur.items.length} предметов · от ${fmt(cur.items.at(-1).s.p)} до ${fmt(cur.items[0].s.p)}<span class="coin"></span></p></div></div>
+ <div class="roul"><div class="mark"></div><div class="rows" id="rows"></div><div id="res"></div></div>
+ <div class="ctl"><div class="seg" id="cnt">${[1,2,3,5].map(n=>`<button data-n="${n}" class="${n===cnt?'on':''}">×${n}</button>`).join('')}</div>
+ <label class="tgl"><input type="checkbox" id="fast" ${fast?'checked':''}> Быстро</label>
+ <button class="btn pri" id="open" style="margin-left:auto;min-width:200px">Открыть за ${fmt(cur.pr*cnt)}<span class="coin"></span></button></div>
+ <h2>Содержимое <small>шанс выпадения указан в углу</small></h2><div class="igrid">${cur.items.map(x=>tile(x.s,`<span class="ch">${x.ch<.001?'<0.1':(x.ch*100).toFixed(x.ch<.01?2:1)}%</span>`)).join('')}</div>`};
+
+const TW=()=>innerWidth<640?(cnt>1?96:120):(cnt>1?124:156);
+function buildRows(spin){const rows=$('#rows');if(!rows)return[];const tw=TW(),N=spin?64:24,WIN=spin?54:12,res=[];
+ rows.innerHTML=Array.from({length:cnt},()=>{const wi=roll(cur);res.push(wi);const arr=Array.from({length:N},()=>roll(cur));arr[WIN]=wi;
+   return `<div class="row"><div class="track" style="--tw:${tw}px">${arr.map((s,k)=>tile(s,'',k===WIN?'data-w="1"':'')).join('')}</div></div>`}).join('');
+ rows.querySelectorAll('.track').forEach(t=>{const cw=t.parentNode.clientWidth,off=WIN*(tw+8)-(cw/2-tw/2);
+   const j=spin?(Math.random()-.5)*tw*.8:0;t.style.transform=`translateX(${-off}px)`;t.dataset.off=off+j;if(spin)t.style.transform=`translateX(${-(off-(tw+8)*44)}px)`});
+ return res}
+function updOpen(){const b=$('#open');if(!b)return;b.innerHTML=`Открыть за ${fmt(cur.pr*cnt)}<span class="coin"></span>`;b.disabled=spinning}
+function openCase(){if(spinning)return;const cost=cur.pr*cnt;if(S.bal<cost){toast('Не хватает монет — нажми «+» у баланса');return}
+ S.bal-=cost;setBal();spinning=true;updOpen();$('#res').innerHTML='';
+ const won=buildRows(true),dur=fast?1600:6200;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelectorAll('#rows .track').forEach((t,k)=>{t.style.transition=`transform ${dur+k*180}ms cubic-bezier(.08,.66,.12,1)`;t.style.transform=`translateX(${-t.dataset.off}px)`})}));
+ setTimeout(()=>{spinning=false;document.querySelectorAll('#rows [data-w]').forEach(e=>e.classList.add('win'));
+   const ids=won.map(s=>{const u=S.uid++;S.inv.push({u,i:s.i});return u});setBal();won.forEach(s=>pushFeed(s,true));
+   const sum=won.reduce((a,s)=>a+s.p,0);
+   $('#res').innerHTML=`<div class="res">${won.map(s=>tile(s)).join('')}</div><div class="resb"><button class="btn" id="keep">В инвентарь</button><button class="btn pri" id="sellw">Продать за ${fmt(sum)}<span class="coin"></span></button></div>`;
+   $('#sellw').onclick=()=>{S.inv=S.inv.filter(x=>!ids.includes(x.u));S.bal+=sum;setBal();toast('Продано: +'+fmt(sum));$('#res').innerHTML=''};
+   $('#keep').onclick=()=>{$('#res').innerHTML='';toast('Добавлено в инвентарь')};
+   updOpen()},dur+(cnt-1)*180+150)}
+
+let uSel=[],uT=null,uQ='',uSpin=false;
+const uSum=()=>uSel.reduce((a,u)=>{const x=S.inv.find(y=>y.u===u);return a+(x?SK[x.i].p:0)},0);
+const uCh=()=>{const v=uSum(),t=uT!=null?SK[uT].p:0;return v&&t?Math.min(.8,.95*v/t):0};
+V.upgrade=()=>`<h1>Апгрейд</h1><p class="lead">Поставь свои предметы и выбери цель подороже. Чем больше разница в цене, тем ниже шанс. Стрелка остановится на синей зоне — предмет твой.</p>
+ <div class="upg" style="margin-top:22px"><div class="slot" id="uA"></div><div class="gauge"><svg viewBox="0 0 280 280" id="gsv"></svg><button class="btn pri" id="ugo" style="min-width:220px">Улучшить</button></div><div class="slot" id="uB"></div></div>
+ <div class="pk"><div class="pane"><h3>Ваши предметы <span style="color:var(--mut);font-weight:500;font-size:14px" id="uinfo"></span></h3><div class="igrid" id="uinv"></div></div>
+ <div class="pane"><h3>Цель <span class="mults">${[1.5,2,3,5,10].map(m=>`<button data-m="${m}">×${m}</button>`).join('')}</span></h3><input class="srch" id="uq" placeholder="Поиск: AK-47, Doppler…" value="${esc(uQ)}"><div class="igrid" id="utg"></div></div></div>`;
+function gauge(c,rot,res){const R=112,L=2*Math.PI*R;
+ return `<circle cx="140" cy="140" r="${R}" fill="none" stroke="#202938" stroke-width="18"/>
+ <circle cx="140" cy="140" r="${R}" fill="none" stroke="url(#ga)" stroke-width="18" stroke-dasharray="${c*L} ${L}" transform="rotate(-90 140 140)" stroke-linecap="${c>0&&c<1?'round':'butt'}" style="transition:stroke-dasharray .5s"/>
+ <defs><linearGradient id="ga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9cc0ff"/><stop offset="1" stop-color="#2f66ea"/></linearGradient></defs>
+ ${Array.from({length:60},(_,k)=>{const a=k*6*Math.PI/180;return `<line x1="${140+92*Math.sin(a)}" y1="${140-92*Math.cos(a)}" x2="${140+(k%5?88:84)*Math.sin(a)}" y2="${140-(k%5?88:84)*Math.cos(a)}" stroke="#3a4658" stroke-width="${k%5?1:2}"/>`}).join('')}
+ <g class="ndl" id="ndl" style="transform:rotate(${rot}deg)"><path d="M140 10l11 20h-22z" fill="#fff"/><path d="M140 32v22" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>
+ <text x="140" y="146" text-anchor="middle" class="gtxt" id="gt" style="${res?`fill:${res==='w'?'var(--ok)':'var(--bad)'}`:''}">${res?(res==='w'?'Успех':'Мимо'):(c?(c*100).toFixed(1)+'%':'—')}</text>
+ <text x="140" y="172" text-anchor="middle" class="gsub">${res?'шанс был '+(c*100).toFixed(1)+'%':'шанс апгрейда'}</text>`}
+function upDraw(){if(!$('#uA'))return;S.inv=S.inv.filter(x=>SK[x.i]);uSel=uSel.filter(u=>S.inv.some(x=>x.u===u));
+ const v=uSum(),sel=uSel.map(u=>SK[S.inv.find(x=>x.u===u).i]);
+ $('#uA').innerHTML=sel.length?`<h4>Ставка · ${fmt(v)}<span class="coin"></span></h4>${sel.length===1?tile(sel[0]):`<div class="mini">${sel.map(s=>tile(s)).join('')}</div>`}`:`<div class="ph"><i></i>Выберите до 6 предметов<br>из инвентаря ниже</div>`;
+ $('#uB').innerHTML=uT!=null?`<h4>Цель · ×${(SK[uT].p/Math.max(v,1)).toFixed(2)}</h4>${tile(SK[uT])}`:`<div class="ph"><i></i>Выберите цель<br>или нажмите множитель</div>`;
+ $('#gsv').innerHTML=gauge(uCh(),0);$('#ugo').disabled=!uCh()||uSpin;
+ $('#uinfo').textContent=S.inv.length?`${uSel.length} из ${S.inv.length} выбрано`:'';
+ $('#uinv').innerHTML=S.inv.length?[...S.inv].sort((a,b)=>SK[b.i].p-SK[a.i].p).map(x=>tile(SK[x.i],'',`tabindex="0" data-u="${x.u}" class-sel="${uSel.includes(x.u)}"`)).join(''):`<div class="empty" style="grid-column:1/-1">Инвентарь пуст.<br><a href="#cases" style="color:var(--ice)">Открой кейс</a>, чтобы что-то улучшить.</div>`;
+ document.querySelectorAll('#uinv [class-sel="true"]').forEach(e=>e.classList.add('sel'));
+ const q=uQ.trim().toLowerCase(),min=v||0;
+ const list=SK.filter(s=>s.p>min&&(!q||(s.w+' '+s.n).toLowerCase().includes(q))).sort((a,b)=>a.p-b.p).slice(0,80);
+ $('#utg').innerHTML=list.length?list.map(s=>tile(s,'',`tabindex="0" data-t="${s.i}"`)).join(''):`<div class="empty" style="grid-column:1/-1">Ничего не найдено</div>`;
+ if(uT!=null)$(`#utg [data-t="${uT}"]`)?.classList.add('sel')}
+function upGo(){const c=uCh();if(!c||uSpin)return;uSpin=true;$('#ugo').disabled=true;
+ const win=Math.random()<c,deg=win?Math.random()*c*360*.96+c*360*.02:c*360+Math.random()*(1-c)*360*.98+ (1-c)*360*.01;
+ const n=$('#ndl');n.style.transition='none';n.style.transform='rotate(0deg)';n.getBoundingClientRect();
+ n.style.transition='transform 4.4s cubic-bezier(.12,.7,.1,1)';n.style.transform=`rotate(${1440+deg}deg)`;
+ setTimeout(()=>{const T=SK[uT];S.inv=S.inv.filter(x=>!uSel.includes(x.u));
+   if(win){S.inv.push({u:S.uid++,i:T.i});pushFeed(T,true);toast('Апгрейд удался: '+T.w+' | '+T.n)}else toast('Не повезло. Попробуй ещё');
+   uSel=[];uT=null;setBal();uSpin=false;upDraw();$('#gsv').innerHTML=gauge(c,deg,win?'w':'l')},4600)}
+
+V.inventory=()=>{const tot=S.inv.reduce((a,x)=>a+SK[x.i].p,0);
+ return `<div class="ihead"><div><h1>Инвентарь</h1><p class="lead">${S.inv.length} предметов на ${fmt(tot)}<span class="coin"></span></p></div>${S.inv.length?`<button class="btn pri" id="sellall">Продать всё за ${fmt(tot)}<span class="coin"></span></button>`:''}</div>
+ ${S.inv.length?`<div class="igrid inv">${[...S.inv].reverse().map(x=>tile(SK[x.i],`<div class="sell"><button class="btn" data-sell="${x.u}">Продать</button></div>`)).join('')}</div>`:`<div class="empty">Пока пусто. <a href="#cases" style="color:var(--ice)">Открой первый кейс</a></div>`}`};
+
+function route(){const hsh=location.hash.slice(1)||'cases';let v=hsh;
+ if(hsh.startsWith('case-')){v='case';$('#app').innerHTML=V.case(hsh.slice(5))}
+ else{if(!V[v])v='cases';$('#app').innerHTML=V[v]()}
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===(v==='case'?'cases':v)));
+ if(v==='case'&&cur){spinning=false;buildRows(false)}
+ if(v==='upgrade')upDraw();
+ scrollTo(0,0)}
+
+document.addEventListener('click',e=>{const t=e.target;
+ const nb=t.closest('#cnt button');if(nb&&!spinning){cnt=+nb.dataset.n;document.querySelectorAll('#cnt button').forEach(b=>b.classList.toggle('on',b===nb));buildRows(false);updOpen();$('#res').innerHTML='';return}
+ if(t.closest('#open'))return openCase();
+ const iu=t.closest('#uinv [data-u]');if(iu&&!uSpin){const u=+iu.dataset.u;uSel.includes(u)?uSel=uSel.filter(x=>x!==u):uSel.length<6?uSel.push(u):toast('Максимум 6 предметов');if(uT!=null&&SK[uT].p<=uSum())uT=null;upDraw();return}
+ const it=t.closest('#utg [data-t]');if(it&&!uSpin){uT=+it.dataset.t;upDraw();return}
+ const mb=t.closest('[data-m]');if(mb&&!uSpin){const v=uSum();if(!v){toast('Сначала выберите свои предметы');return}const goal=v*+mb.dataset.m;const c=SK.filter(s=>s.p>=goal).sort((a,b)=>a.p-b.p)[0];if(c){uT=c.i;upDraw()}else toast('Дороже ничего нет');return}
+ if(t.closest('#ugo'))return upGo();
+ const sb=t.closest('[data-sell]');if(sb){const u=+sb.dataset.sell,x=S.inv.find(y=>y.u===u);if(x){S.bal+=SK[x.i].p;S.inv=S.inv.filter(y=>y.u!==u);setBal();toast('+'+fmt(SK[x.i].p));route()}return}
+ if(t.closest('#sellall')){const tot=S.inv.reduce((a,x)=>a+SK[x.i].p,0);S.bal+=tot;S.inv=[];setBal();toast('Продано на '+fmt(tot));route();return}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('[data-u],[data-t]'))e.target.click()});
+document.addEventListener('change',e=>{if(e.target.id==='fast')fast=e.target.checked});
+document.addEventListener('input',e=>{if(e.target.id==='uq'){uQ=e.target.value;upDraw()}});
+$('#bonus').onclick=()=>{S.bal+=1000;setBal();toast('+1 000 демо-монет')};
+$('#reset').onclick=()=>{S={bal:5000,inv:[],uid:1};uSel=[];uT=null;setBal();route();toast('Демо сброшено')};
+
+function pushFeed(s,mine){const f=$('#feed'),d=document.createElement('div');d.className='fi';d.style.setProperty('--rc',RC[s.r]);
+ d.innerHTML=art(s)+`<small>${mine?'Вы · ':''}${esc(s.n)}</small>`;f.insertBefore(d,f.children[1]);while(f.children.length>20)f.lastChild.remove()}
+const feedCase=()=>{const r=Math.random();return CASES[r<.5?Math.floor(Math.random()*5):r<.9?5+Math.floor(Math.random()*4):9+Math.floor(Math.random()*2)]};
+for(let k=0;k<14;k++)pushFeed(roll(feedCase()),false);
+setInterval(()=>{if(!document.hidden)pushFeed(roll(feedCase()),false)},2600);
+
+addEventListener('hashchange',route);
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(cur&&location.hash.startsWith('#case-')&&!spinning)buildRows(false)},200)});
+$('#bal').textContent=fmt(S.bal);setBal();route();
+}
+</script>
+
+</body>
+</html>
